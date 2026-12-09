@@ -77,15 +77,15 @@ namespace opensensemap {
     }
 
     /**
-     * Set the senseBox ID and the access token of your senseBox on openSenseMap.
-     * @param id senseBox ID, eg: "your senseBox ID"
-     * @param token access token of the senseBox (leave empty if authentication is disabled), eg: "your access token"
+     * Set the box ID and the access token of your station on openSenseMap.
+     * @param id box ID of your station on openSenseMap, eg: "box ID"
+     * @param token access token of the box (leave empty if authentication is disabled), eg: "access token"
      */
     //% blockId=osem_configure
-    //% block="configure openSenseMap|senseBox ID %id|access token %token"
+    //% block="configure openSenseMap|box ID %id|access token %token"
     //% group="openSenseMap" weight=80
-    //% id.defl="your senseBox ID"
-    //% token.defl="your access token"
+    //% id.defl="box ID"
+    //% token.defl="access token"
     export function configure(id: string, token: string): void {
         boxId = trim(id)
         accessToken = trim(token)
