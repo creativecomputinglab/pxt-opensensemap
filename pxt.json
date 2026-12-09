@@ -1,7 +1,7 @@
 {
-    "name": "grove",
-    "version": "0.9.5",
-    "description": "MakeCode package for Grove Seeed Studio modules",
+    "name": "opensensemap",
+    "version": "1.0.0",
+    "description": "Calliope mini: Grove UART WiFi V2 and upload of measurements to openSenseMap",
     "license": "MIT",
     "dependencies": {
         "core": "*"
@@ -9,8 +9,7 @@
     "files": [
         "README.md",
         "main.ts",
-        "_locales/de/grove-strings.json",
-        "_locales/uk/grove-strings.json"
+        "_locales/de/opensensemap-strings.json"
     ],
     "testFiles": [
         "test.ts"

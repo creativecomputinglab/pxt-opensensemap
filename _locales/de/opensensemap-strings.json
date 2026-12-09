@@ -1,0 +1,14 @@
+{
+    "{id:category}Opensensemap": "openSenseMap",
+    "opensensemap|block": "openSenseMap",
+    "{id:group}WiFi": "WLAN",
+    "{id:group}openSenseMap": "openSenseMap",
+    "opensensemap.setupWifi|block": "verbinde WLAN|TX %txPin|RX %rxPin|Baudrate %baudRate|SSID = %ssid|Passwort = %passwd",
+    "opensensemap.wifiOK|block": "WLAN verbunden?",
+    "opensensemap.configure|block": "openSenseMap einrichten|senseBox-ID %id|Zugangsschlüssel %token",
+    "opensensemap.sendValue|block": "sende an openSenseMap|Sensor-ID %sensorId|Wert %value",
+    "opensensemap.addMeasurement|block": "Messwert hinzufügen|Sensor-ID %sensorId|Wert %value",
+    "opensensemap.uploadMeasurements|block": "Messwerte an openSenseMap senden",
+    "opensensemap.uploadOK|block": "letzter Upload erfolgreich?",
+    "opensensemap.lastStatus|block": "HTTP-Status des letzten Uploads"
+}

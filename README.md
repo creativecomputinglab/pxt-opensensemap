@@ -1,166 +1,106 @@
-# Grove
+# openSenseMap für den Calliope mini
 
-Calliope mini MakeCode package for for Grove Seeed Studio modules.
+MakeCode-Erweiterung für den **Calliope mini** mit dem **Grove – UART WiFi V2** (ESP8285).
+Der Calliope mini verbindet sich damit über WLAN und lädt Messwerte auf
+[openSenseMap](https://opensensemap.org) hoch.
 
-## Basic usage
+## Hardware
 
-### Grove - Gesture
+* Calliope mini
+* Grove – UART WiFi V2 (Seeed Studio), angeschlossen an der Grove-Buchse **A1**
+  (TX = `C17`, RX = `C16`, 115200 Baud)
 
-get gesture model.
+## Vorbereitung auf openSenseMap
+
+1. Auf [opensensemap.org](https://opensensemap.org) ein Konto anlegen und eine neue senseBox registrieren
+   (Hardware: „Eigenbau“ / „Manuelle Konfiguration“).
+2. Für jeden Messwert einen Sensor anlegen (z. B. Temperatur, Helligkeit).
+3. Nach dem Anlegen findest du im Dashboard unter „Meine senseBoxen“:
+   * die **senseBox-ID**,
+   * die **Sensor-IDs** jedes Sensors,
+   * den **Zugangsschlüssel** (Access Token), falls die Authentifizierung aktiviert ist.
+
+## Verwendung
+
+### WLAN verbinden
 
 ```blocks
+opensensemap.setupWifi(SerialPin.C17, SerialPin.C16, BaudRate.BaudRate115200, "SSID", "Passwort")
+```
 
+Mit `opensensemap.wifiOK()` lässt sich prüfen, ob die Verbindung steht.
 
-grove.onGesture(GroveGesture.Up, () => {
-    basic.showString("Up");
-})
-grove.onGesture(GroveGesture.Down, () => {
-    basic.showString("Down");
-})
+### openSenseMap einrichten
 
+```blocks
+opensensemap.configure("senseBox-ID", "Zugangsschlüssel")
+```
 
-grove.initGesture()
+Ist für die senseBox keine Authentifizierung aktiviert, kann der Zugangsschlüssel leer bleiben.
+
+### Einen einzelnen Wert senden
+
+```blocks
+opensensemap.sendValue("Sensor-ID", input.temperature())
+```
+
+### Mehrere Werte gemeinsam senden
+
+Messwerte werden gesammelt und dann mit einer einzigen Anfrage hochgeladen.
+Das spart Zeit und schont das Upload-Limit von openSenseMap.
+
+```blocks
+opensensemap.addMeasurement("Sensor-ID Temperatur", input.temperature())
+opensensemap.addMeasurement("Sensor-ID Helligkeit", input.lightLevel())
+opensensemap.uploadMeasurements()
+```
+
+### Ergebnis prüfen
+
+* `opensensemap.uploadOK()` – `wahr`, wenn openSenseMap den letzten Upload gespeichert hat (HTTP 201).
+* `opensensemap.lastStatus()` – HTTP-Status des letzten Uploads (unter „mehr“), z. B.
+  `201` = gespeichert, `401`/`403` = falscher Zugangsschlüssel, `404` = senseBox-ID unbekannt,
+  `0` = keine Antwort (WLAN/Verbindung prüfen).
+
+## Beispiel
+
+```blocks
+opensensemap.setupWifi(SerialPin.C17, SerialPin.C16, BaudRate.BaudRate115200, "SSID", "Passwort")
+opensensemap.configure("senseBox-ID", "Zugangsschlüssel")
 basic.forever(function () {
-    if (grove.getGestureModel() == 1) {
-        basic.showLeds(`
-            . . # . .
-            . . . # .
-            # # # # #
-            . . . # .
-            . . # . .
-            `)
-    }
-    if (grove.getGestureModel() == 2) {
-        basic.showLeds(`
-            . . # . .
-            . # . . .
-            # # # # #
-            . # . . .
-            . . # . .
-            `)
-    }
-    if (grove.getGestureModel() == 3) {
-        basic.showLeds(`
-            . . # . .
-            . # # # .
-            # . # . #
-            . . # . .
-            . . # . .
-            `)
-    }
-    if (grove.getGestureModel() == 4) {
-        basic.showLeds(`
-            . . # . .
-            . . # . .
-            # . # . #
-            . # # # .
-            . . # . .
-            `)
-    }
-    basic.pause(100)
-})
-```
-all the model
-```
-
-/**
- * Grove Gestures
- */
-enum GroveGesture {
-    //% block=None
-    None = 0,
-    //% block=Right
-    Right = 1,
-    //% block=Left
-    Left = 2,
-    //% block=Up
-    Up = 3,
-    //% block=Down
-    Down = 4,
-    //% block=Forward
-    Forward = 5,
-    //% block=Backward
-    Backward = 6,
-    //% block=Clockwise
-    Clockwise = 7,
-    //% block=Anticlockwise
-    Anticlockwise = 8,
-    //% block=Wave
-    Wave = 9
-}
-```
-
-### Grove - Ultrasonic Ranger
-
-Measure distance in centimeters, specify the signal pin.
-
-```blocks
-let distance = grove.measureInCentimeters(DigitalPin.P0);
-```
-
-Measure distance in inches, specify the signal pin.
-
-```blocks
-let distance = grove.measureInInches(DigitalPin.P0);
-```
-
-### Grove - Moisture sensor
-
-Select type of moisture sensor, Seeed Grove (blue), or Calliope mini (black) depending on the sensor type you are using.
-
-Measures the soil moisture as absolute values from 0 - 1023
-
-Measures the soil moisture as a percentage from 0 - 100
-
-```blocks
-let moisture = grove.measureMoisturePercent(AnalogPin.C16);
-```
-
-### Grove - 4 digital display
-
-Create a 4 Digital Display driver, specify the clk and data pin, and set the brightness level, then start display value.
-
-```blocks
-let display = grove.createDisplay(DigitalPin.P0, DigitalPin.P1);
-display.set(7);
-display.show(1234);
-```
-
-Use ``||bit||`` to display one bit number.
-
-Use ``||point||`` to open or close point dispay.
-
-Use ``||clear||`` to clean display.
-
-### Grove - UART WiFi V2
-
-Connect to a WiFi and send data to ThinkSpeak or IFTTT, specify the UART tx and rx pin.
-
-```blocks
-grove.setupWifi(
-    SerialPin.P15,
-    SerialPin.P1,
-    BaudRate.BaudRate115200,
-    "test-ssid",
-    "test-passwd"
-)
-
-basic.forever(() => {
-    if (grove.wifiOK()) {
-        basic.showIcon(IconNames.Yes)
+    if (opensensemap.wifiOK()) {
+        opensensemap.addMeasurement("Sensor-ID Temperatur", input.temperature())
+        opensensemap.addMeasurement("Sensor-ID Helligkeit", input.lightLevel())
+        opensensemap.uploadMeasurements()
+        if (opensensemap.uploadOK()) {
+            basic.showIcon(IconNames.Yes)
+        } else {
+            basic.showIcon(IconNames.No)
+        }
     } else {
-        basic.showIcon(IconNames.No)
+        basic.showIcon(IconNames.Sad)
     }
-    grove.sendToThinkSpeak("write_api_key", 1, 2, 3, 4, 5, 6, 7, 8)
-    grove.sendToIFTTT("ifttt_event", "ifttt_key", "hello", 'micro', 'bit')
     basic.pause(60000)
 })
 ```
 
-## License
+## Hinweise
+
+* Die Daten werden per HTTP (Port 80) an `ingress.opensensemap.org` gesendet, da das
+  WiFi-Modul kein zuverlässiges HTTPS unterstützt. Der Zugangsschlüssel wird dabei unverschlüsselt übertragen.
+* openSenseMap nimmt pro senseBox höchstens einen Upload alle paar Sekunden an.
+  Ein Intervall von mindestens 10 Sekunden (besser 1 Minute) wird empfohlen.
+* Während das WiFi-Modul verwendet wird, ist die serielle Schnittstelle auf die Grove-Pins umgeleitet;
+  `serial`-Ausgaben über USB sind dann nicht möglich.
+
+## Herkunft
+
+Basiert auf [calliope-edu/pxt-grove](https://github.com/calliope-edu/pxt-grove) (MIT).
+
+## Lizenz
 
 MIT
 
-## Supported targets
+## Unterstützte Targets
 
 * for PXT/calliopemini
