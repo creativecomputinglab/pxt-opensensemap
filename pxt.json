@@ -1,7 +1,7 @@
 {
     "name": "opensensemap",
     "version": "1.0.1",
-    "description": "Calliope mini: Grove UART WiFi V2 and upload of measurements to openSenseMap",
+    "description": "Calliope mini: Grove UART WiFi V3 and upload of measurements to openSenseMap",
     "license": "MIT",
     "dependencies": {
         "core": "*"
